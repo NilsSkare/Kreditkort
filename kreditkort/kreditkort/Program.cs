@@ -20,20 +20,47 @@ class KreditkortApp
             );";
         command.ExecuteNonQuery();
 
-        int numPeople = 10000;
+        List<(string first, string last)> names = new();
+
+        // Ladda in namn
+        {
+            var lines = File.ReadLines("names.csv").ToList();
+            for (int i = 1; i < lines.Count; i++)
+            {
+                var line = lines[i];
+                var parts = line.Split(',');
+                string firstName = parts[0];
+                string lastName = parts[1];
+                names.Add((firstName, lastName));
+            }
+        }
+
+        int numPeople = 1000;
         Console.WriteLine($"{numPeople} användare läggs in i databasen...");
         var creationTimer = new Stopwatch();
-        creationTimer.Start();
-        for (int i = 0; i < numPeople; i++)
+
+        // Skapa användare och lägg in i databasen
         {
-            using var aslkdjasd = connection.CreateCommand();
-            aslkdjasd.CommandText = @"
+            Random random = new Random();
+            creationTimer.Start();
+            for (int i = 0; i < numPeople; i++)
+            {
+                int firstNameIndex = random.Next(0, names.Count - 1);
+                int lastNameIndex = random.Next(0, names.Count - 1);
+
+                string firstName = names[firstNameIndex].first;
+                string lastName = names[lastNameIndex].last;
+                string name = $"{firstName} {lastName}";
+
+                using var aslkdjasd = connection.CreateCommand();
+                aslkdjasd.CommandText = @"
                 INSERT INTO user(name)
                 VALUES (@user_name);";
-            aslkdjasd.Parameters.AddWithValue("@user_name", "hallå");
-            aslkdjasd.ExecuteNonQuery();
+                aslkdjasd.Parameters.AddWithValue("@user_name", name);
+                aslkdjasd.ExecuteNonQuery();
+            }
+            creationTimer.Stop();
         }
-        creationTimer.Stop();
         var creationTime = creationTimer.Elapsed;
         double creationTimeSeconds = creationTime.TotalMilliseconds / 1000.0;
 

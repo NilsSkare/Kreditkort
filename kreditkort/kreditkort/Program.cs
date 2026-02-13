@@ -1,5 +1,5 @@
 using Microsoft.Data.Sqlite;
-
+using System.Diagnostics;
 class KreditkortApp
 {
     public static int Main(string[] args)
@@ -21,6 +21,9 @@ class KreditkortApp
         command.ExecuteNonQuery();
 
         int numPeople = 10000;
+        Console.WriteLine($"{numPeople} användare läggs in i databasen...");
+        var creationTimer = new Stopwatch();
+        creationTimer.Start();
         for (int i = 0; i < numPeople; i++)
         {
             using var aslkdjasd = connection.CreateCommand();
@@ -30,6 +33,11 @@ class KreditkortApp
             aslkdjasd.Parameters.AddWithValue("@user_name", "hallå");
             aslkdjasd.ExecuteNonQuery();
         }
+        creationTimer.Stop();
+        var creationTime = creationTimer.Elapsed;
+        double creationTimeSeconds = creationTime.TotalMilliseconds / 1000.0;
+
+        Console.WriteLine($"Det tog {creationTimeSeconds.ToString("F")}s");
 
         return 0;
     }

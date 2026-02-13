@@ -35,29 +35,40 @@ class KreditkortApp
             }
         }
 
-        int numPeople = 1000;
+        int numPeople = 1000000;
         Console.WriteLine($"{numPeople} användare läggs in i databasen...");
         var creationTimer = new Stopwatch();
 
         // Skapa användare och lägg in i databasen
         {
             Random random = new Random();
-            creationTimer.Start();
-            for (int i = 0; i < numPeople; i++)
+
+            var genName = () =>
             {
                 int firstNameIndex = random.Next(0, names.Count - 1);
                 int lastNameIndex = random.Next(0, names.Count - 1);
-
                 string firstName = names[firstNameIndex].first;
                 string lastName = names[lastNameIndex].last;
                 string name = $"{firstName} {lastName}";
+                return name;
+            };
 
-                using var aslkdjasd = connection.CreateCommand();
-                aslkdjasd.CommandText = @"
+            using var transaction = connection.BeginTransaction();
+
+            using var userInsert = connection.CreateCommand();
+            userInsert.CommandText = @"
                 INSERT INTO user(name)
                 VALUES (@user_name);";
-                aslkdjasd.Parameters.AddWithValue("@user_name", name);
-                aslkdjasd.ExecuteNonQuery();
+
+            var nameParam = userInsert.CreateParameter();
+            nameParam.ParameterName = "@user_name";
+            userInsert.Parameters.Add(nameParam);
+
+            creationTimer.Start();
+            for (int i = 0; i < numPeople; i++)
+            {
+                nameParam.Value = genName();
+                userInsert.ExecuteNonQuery();
             }
             creationTimer.Stop();
         }
